@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 368" width="620" role="img" aria-label="Embeddings drawn as arrows. 'The cat sits on the mat' and 'A kitten is resting on a rug' point in almost the same direction (similarity 0.57); 'Quarterly revenue grew by four percent' points elsewhere (0.13).">
-<title>Embeddings drawn as arrows. 'The cat sits on the mat' and 'A kitten is resting on a rug' point in almost the same direction (similarity 0.57); 'Quarterly revenue grew by four percent' points elsewhere (0.13).</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 368" width="620" role="img" aria-label="Embeddings drawn as arrows. 'The cat sits on the mat' and 'A kitten is resting on a rug' point in a much closer direction (similarity 0.57); 'Quarterly revenue grew by four percent' points elsewhere (0.13).">
+<title>Embeddings drawn as arrows. 'The cat sits on the mat' and 'A kitten is resting on a rug' point in a much closer direction (similarity 0.57); 'Quarterly revenue grew by four percent' points elsewhere (0.13).</title>
 <style>
 text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2933; }
 .title { font-size: 14px; font-weight: 600; }
@@ -27,6 +27,6 @@ text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fil
 <path d="M218.2,276.5 A150,150 0 0,0 149.5,172.8" fill="none" stroke="#5f6b7a" stroke-width="1.2"/>
 <text class="title" x="213.42836139555294" y="209.066838526326" text-anchor="middle">0.13</text>
 <text class="title" x="70" y="30" text-anchor="start">Similar meaning → arrows point the same way.</text>
-<text class="label" x="70" y="330" text-anchor="start">Similarity = how closely two arrows point the same way (1 = same direction).</text>
+<text class="label" x="70" y="330" text-anchor="start">Similarity: 1 = same direction. Compare scores with each other, not with 1.</text>
 <text class="label" x="70" y="348" text-anchor="start">Real embeddings have 4096 dimensions; this drawing has 2.</text>
 </svg>

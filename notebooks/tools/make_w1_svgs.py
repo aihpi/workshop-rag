@@ -1,4 +1,4 @@
-"""Writes the workshop diagrams to workshop/img/. Run from this folder: python make_svgs.py ."""
+"""Writes the workshop diagrams to img/. Run from this folder: python make_svgs.py ."""
 import sys
 from pathlib import Path
 from xml.sax.saxutils import escape

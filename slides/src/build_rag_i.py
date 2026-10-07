@@ -240,12 +240,12 @@ def vote(title, intro, questions, reveal=None):
 
 # ---------------------------------------------------------------------------- 1 title
 s = prs.slides.add_slide(BLANK)
-text(s, 1.67, 2.24, 15, 0.4, "[EVENT]", size=19.5, bold=True, color="DC640D", spacing=4)
+text(s, 1.67, 2.24, 15, 0.4, "AI GRID SUMMIT", size=19.5, bold=True, color="DC640D", spacing=4)
 text(s, 1.67, 2.82, 15, 1.1, "HANDS-ON RAG", size=69, bold=True, color=GREY)
 text(s, 1.67, 4.11, 15, 0.7, "Build your own document Q&A system", size=34.5, color=RED)
 rect(s, 1.67, 5.2, 1.25, 0.08, RED)
-text(s, 1.67, 5.76, 14, 1.1, [[("Felix Boelter  |  [Co-moderator]", {"size": 22.5})],
-                              [("AI Service Centre Berlin-Brandenburg  |  [Date]", {"size": 22.5, "color": GREY})]])
+text(s, 1.67, 5.76, 14, 1.1, [[("Felix Boelter  |  Mario Tormo Romero", {"size": 22.5})],
+                              [("AI Service Centre Berlin-Brandenburg  |  14 October 2026", {"size": 22.5, "color": GREY})]])
 image(s, "logo-kisz.png", 16.45, 0.74, w=2.8)
 image(s, "logo-bmftr.png", 16.41, 1.98, w=2.8)
 image(s, "hpi-tagline.png", 0.76, 10.23, w=2.92)
@@ -264,7 +264,7 @@ text(s, 1.16, 7.3, 9.4, 1.0, "The printout stays with the workshop lead. Please 
 rect(s, 11.4, 2.6, 8.1, 6.2, YELLOW)
 text(s, 11.8, 2.9, 7.4, 0.5, "START THE INSTALL NOW", size=17, bold=True, spacing=3)
 text(s, 11.8, 3.5, 7.4, 1.2, "It downloads about 2 GB, so let it run while we talk.", size=20, line=1.2)
-text(s, 11.8, 4.75, 7.4, 2.6, "git clone https://github.com/aihpi/workshop-rag-basics.git\ncd workshop-rag-basics/workshop\nuv sync",
+text(s, 11.8, 4.75, 7.4, 2.6, "git clone https://github.com/aihpi/workshop-rag-basics.git\ncd workshop-rag-basics\nuv sync",
      size=14, font="Courier New", line=1.3)
 image(s, qr("https://" + REPO, "qr-repo"), 11.8, 7.0, w=1.5)
 text(s, 13.5, 7.35, 5.8, 0.9, "Needs uv and Git, from the\nworkshop-getting-started guide.", size=15, line=1.2)
@@ -372,7 +372,7 @@ image(s, "consulting.jpeg", 12.95, 0.3, w=6.6)
 image(s, "qr-apply.png", 16.15, 7.0, w=2.95)
 text(s, 16.15, 10.0, 2.95, 0.35, "Apply now!", size=13, bold=True, color="DC640D", align=PP_ALIGN.CENTER)
 notes(s, "Concrete call to action: book office hours (QR on the left), apply for a pilot project, "
-         "which opens every three months (QR on the right).")
+         "which opens every three months (QR on the right). Bridge: today's models run on exactly this infrastructure; here is what you will build on it.")
 
 # ---------------------------------------------------------------------------- 8 destination and agenda
 s = content("By 1:45 you have", MUTED, None)
@@ -441,7 +441,7 @@ notes(s, "Every box on this picture is one notebook. Ingestion happens once, inf
 
 # ---------------------------------------------------------------------------- 10 setup
 s = content("Setup", YELLOW, "HANDS-ON")
-steps = [("Install (started on slide 2)", "git clone https://github.com/aihpi/workshop-rag-basics.git\ncd workshop-rag-basics/workshop\nuv sync"),
+steps = [("Install (started on slide 2)", "git clone https://github.com/aihpi/workshop-rag-basics.git\ncd workshop-rag-basics\nuv sync"),
          ("Add the key", "cp .env.example .env\nopen -e .env    # Windows: notepad .env\n# paste the key from the whiteboard after LLM_API_KEY="),
          ("Check, and fetch Docling's models", "uv run python check_setup.py"), ("Start", "uv run jupyter lab")]
 y = 2.15
@@ -502,7 +502,7 @@ for i, (colour, head, body) in enumerate(cols):
     text(s, x, 3.35, 5.5, 1.2, head, size=28, bold=True, line=1.05)
     text(s, x, 4.75, 5.3, 4.5, body, size=22, line=1.3)
 notes(s, "Whatever you voted: you had no way to know. It sounded right, and to check it you would have had to read the "
-         "paper. That is the problem. Notebook 4 checks your own answer against the paper.")
+         "paper. That is the problem. Notebook 4 checks your own answer against the passages it finds in the paper. So first the model needs our documents in a form it can search: that is notebook 2.")
 
 # ---------------------------------------------------------------------------- 14 notebook 2
 s = content("Reading documents", YELLOW, "HANDS-ON")
@@ -513,8 +513,8 @@ text(s, 1.16, 6.2, 8.5, 1.4, "A PDF stores where to draw each letter. Docling fi
 diagram("chunking", 10.6, 2.45, 8.6, s)
 text(s, 10.6, 6.2, 8.6, 1.4, "We cut chunks of 1000 characters; a new one starts every 800, so neighbours share 200.",
      size=19, line=1.25)
-kicker(s, 1.16, 8.05, 9, "Your turn · in the chatbot · + only if time")
-numbered(s, 1.16, 8.55, 17, ["Where are the cuts? Try 300 and 3000", "Bonus: only the tables"], gap=0.7)
+kicker(s, 1.16, 8.05, 9, "Your turn · + only if time")
+numbered(s, 1.16, 8.55, 17, ["Where are the cuts? 300 and 3000, in the notebook", "Bonus: only the tables, in the chatbot"], gap=0.7)
 notes(s, "S2. 7 minutes. Time box, then continue: nobody waits for the bonuses. Before you move on: everyone sees the 'saved … chunks' line (chunks.json)? Docling needs about a minute for the three papers; talk through the Markdown while it runs. "
          "GrundschutzKI cuts at headings instead; that is in the appendix.")
 
@@ -527,12 +527,12 @@ s = vote("What did you find?", "Vote by show of hands.\nAnswers on the next slid
 notes(s, "Read out, hands up.")
 s = vote("What we found", None, NB2, reveal=[
     ("C", "All 5 tables in the three papers came through with their rows and columns, searchable like any other text."),
-    ("B", "Over the three papers: 628 chunks instead of 197, so more borders fall inside a table. At 3000: 69 chunks.")])
+    ("B", "Over the three papers: 1434 chunks instead of 197, so more borders fall inside a table. At 3000: 67 chunks.")])
 rect(s, 1.16, 9.0, 17.7, 1.1, WHITE)
 text(s, 1.5, 9.0, 3, 1.1, "NEXT", size=15, bold=True, color=MUTED, spacing=3, anchor=MSO_ANCHOR.MIDDLE)
 text(s, 3.4, 9.0, 15.2, 1.1, "We have good chunks. How do we find the right ones for a question?", size=20, anchor=MSO_ANCHOR.MIDDLE)
-notes(s, "Reveal. Anyone see something different? The chunk numbers are over all three papers (the chunk cell in notebook 2); "
-         "in the chatbot you counted one PDF, so your numbers are smaller.")
+notes(s, "Reveal. Anyone see something different? These are the numbers from exercise 1: all three papers. Ask who saw a "
+         "table row split over two chunks on Schmidt page 3.")
 
 # ---------------------------------------------------------------------------- 17 notebook 3
 s = notebook(3, "Search", 8,
@@ -574,10 +574,9 @@ kicker(s, 1.16, 7.15, 9, "Your turn · + only if time")
 numbered(s, 1.16, 7.65, 8.8, ["How much context? 2 chunks instead of 5", "Bonus: strict or not",
                               "Bonus: show the evidence; follow-up questions"], gap=0.72)
 diagram("rag-prompt", 10.5, 2.0, 9.0, s)
-chat(s, 10.5, 5.7, 9.0, 1.1 + 0.62 + 0.25 + 1.9 + 0.25,
+chat(s, 10.5, 5.7, 9.0, 1.1 + 0.62 + 0.25 + 0.45 + 0.25,
      [("you", "What were the beads in Kage et al. loaded with?", 0.62),
-      ("bot", "PMMA beads stained with organic dyes from PolyAn GmbH [1], and melamine beads loaded with "
-              "CdSe/CdS/ZnS quantum dots [1], [2].\n\nSources:  Kage_2018_SciReports, p. 2", 1.9)])
+      ("step", "The answer cites [1], [2]. Compare it with notebook 1.", 0.45)])
 notes(s, "S4. 11 minutes. Time box, then continue: nobody waits for the bonuses. Same question as notebook 1. Let them click a source. Strict-or-not is a bonus today; it comes back on the "
          "checklist on slide 24.")
 
@@ -607,7 +606,7 @@ text(s, 1.5, 8.0, 17.8, 1.25, [[("With RAG you don't read the paper either: ", {
 notes(s, "Go back to the vote on the whiteboard. The ✗ lines are what nobody could see; one claim (quantum dots) "
          "was right, and the paper box shows the real values. You only know once you check the source, and RAG makes "
          "that one click. This is one run; everyone sees their own notebook 1 answer judged, with its own claims and score.\n\n"
-         "If most said A: five of six claims were invented, and you would have used them.\n"
+         "If most said A: five of six claims had no backing in the chunks, and the paper box shows they are wrong. You would have used them.\n✗ means not backed by the five chunks, not automatically false: a true claim the search missed gets ✗ too. That is why the click matters.\n"
          "If most said B: point at the quick checks on the whiteboard. This click is the quick check.\n"
          "If most said C: right instinct, and now there is a way to check.\n\n"
          "Ask: do we see how far we've come? Then: that held on our papers; does it hold on yours?")
@@ -695,7 +694,7 @@ text(s, 1.67, 3.1, 9.5, 1.2, "We shape our next workshops around your answers. T
 rect(s, 1.67, 4.55, 1.25, 0.08, RED)
 image(s, "qr-feedback.png", 1.67, 4.97, w=2.92)
 text(s, 5.05, 5.6, 6, 2.2, [[("kisz@hpi.de", {"link": "mailto:kisz@hpi.de"})], [("hpi.de/kisz", {"link": "https://hpi.de/kisz"})],
-                            [("Felix Boelter  |  [Co-moderator]", {"color": GREY, "size": 17})]], size=22, line=1.4)
+                            [("Felix Boelter  |  Mario Tormo Romero", {"color": GREY, "size": 17})]], size=22, line=1.4)
 rect(s, 1.67, 8.3, 7.4, 0.02, "D0D3D6")
 text(s, 1.67, 8.5, 8, 0.4, "KEEP GOING", size=15, bold=True, color=RED, spacing=3)
 text(s, 1.67, 8.95, 8.5, 1.0, [[(REPO, {"link": "https://" + REPO}), ("  ·  this workshop", {"color": GREY})],
@@ -709,7 +708,7 @@ notes(s, "1:40: five minutes for questions. Leave the QR code up while they come
 
 
 # ============================================================================ appendix
-s = divider("", "Appendix", "Background for questions. Not part of the 90 minutes.", GREY)
+s = divider("", "Appendix", "Background for questions. Not part of the main path.", GREY)
 notes(s, "Everything after this slide is for questions and for reading afterwards.")
 
 s = content("RAG in practice", ORANGE, "IN PRACTICE")
