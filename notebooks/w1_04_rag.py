@@ -454,10 +454,12 @@ def _(editor, mo, set_saved, ui_save, w1_app):
 
 
 @app.cell(hide_code=True)
-def _(get_saved, mo, t, w1_app):
+def _(QUESTION, get_saved, mo, t, w1_app):
     _note = w1_app.saved_md(t, get_saved(), '04_rag.py')
-    mo.md(_note + t(' Stellen Sie dem Bot die Kage-Frage, klicken Sie eine Quelle an und klappen Sie den Suchschritt auf.',
-                    ' Ask the bot the Kage question, click a source, and unfold the search step.') if _note else '')
+    mo.md(_note + t('\n\nStellen Sie dem Bot die Frage von oben:', '\n\nAsk the bot the question from above:')
+          + f'\n\n> *{QUESTION}*\n\n'
+          + t('Klicken Sie dann eine Quelle an und klappen Sie den Suchschritt auf.',
+              'Then click a source and unfold the search step.') if _note else '')
     return
 
 
