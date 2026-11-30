@@ -29,6 +29,10 @@ def _():
     import marimo as mo
 
     from ragkit import i18n, theme, w1_app
+
+    # Every cell that imports Docling uses `mo`, so it runs after this one. The lock keeps two
+    # browser tabs from importing PyTorch at the same moment, which breaks the server process.
+    w1_app.preload_docling()
     return i18n, json, mo, theme, w1_app
 
 

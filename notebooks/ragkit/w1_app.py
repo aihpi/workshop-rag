@@ -17,6 +17,7 @@ import base64
 import socket
 import subprocess
 import sys
+import threading
 from functools import cache
 from pathlib import Path
 
@@ -52,6 +53,24 @@ def svg_uri(name: str, lang: str) -> str:
     """
     data = (WORKSHOP_DIR / 'public' / 'img' / f'w1_{name}_{lang}.svg').read_bytes()
     return 'data:image/svg+xml;base64,' + base64.b64encode(data).decode('ascii')
+
+
+_IMPORT_LOCK = threading.Lock()
+
+
+def preload_docling() -> None:
+    """Import PyTorch, transformers and Docling once per process, one session at a time.
+
+    `marimo run` serves every browser tab of a notebook as a thread in the same process. Two tabs
+    that import PyTorch at the same moment break it ("partially initialized module", then
+    "RpcBackendOptions already defined" until the server restarts). Under this lock the first
+    session imports and the others wait, then find the modules ready in sys.modules.
+    """
+    with _IMPORT_LOCK:
+        import torch  # noqa: F401
+        import transformers  # noqa: F401
+        from docling.chunking import HybridChunker  # noqa: F401
+        from docling.document_converter import DocumentConverter  # noqa: F401
 
 
 def pdf_region_png(pdf_path: Path, page_no: int, bbox, page_height: float, scale: float = 2.0, margin: int = 6) -> bytes:
