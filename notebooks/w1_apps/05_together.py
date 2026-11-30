@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import shutil
 from pathlib import Path
 
 import chainlit as cl
@@ -94,6 +95,11 @@ store([{**item, "path": f"{PAPERS}/{item['source']}"} for item in paper_chunks])
 
 async def add_pdf(path, name):
     """The 'ahead of time' half for one new PDF: read, chunk, embed, store."""
+    # Chainlit deletes uploads when the chat ends; a copy keeps the source links working in later chats.
+    kept = Path("uploads") / Path(name).name
+    kept.parent.mkdir(exist_ok=True)
+    shutil.copyfile(path, kept)
+    path = str(kept)
     async with cl.Step(name=f"Docling reads {name}"):
         document = (await cl.make_async(converter.convert)(path)).document
     async with cl.Step(name="Cut into chunks"):

@@ -13,9 +13,11 @@ files the participants write (`chunks.json`, `index.json`, the voted answer)
 also live in `work/w1/`, which is gitignored.
 """
 
+import base64
 import socket
 import subprocess
 import sys
+from functools import cache
 from pathlib import Path
 
 from .config import WORKSHOP_DIR
@@ -39,6 +41,17 @@ def work_dir() -> Path:
     """`work/w1/`, created on first use."""
     WORK_DIR.mkdir(parents=True, exist_ok=True)
     return WORK_DIR
+
+
+@cache
+def svg_uri(name: str, lang: str) -> str:
+    """A RAG I diagram (public/img/w1_<name>_<lang>.svg) as a data URI.
+
+    marimo serves /public/ only through a service worker, which is not active on the first
+    page load (and not at all in some browsers), so a linked diagram can stay empty.
+    """
+    data = (WORKSHOP_DIR / 'public' / 'img' / f'w1_{name}_{lang}.svg').read_bytes()
+    return 'data:image/svg+xml;base64,' + base64.b64encode(data).decode('ascii')
 
 
 def template(name: str) -> str:
@@ -139,8 +152,21 @@ def status_md(t) -> str:
 
 
 def quote(text: str) -> str:
-    """A model answer as a Markdown quote, so it does not blend into the notebook text."""
-    return '\n'.join('> ' + line for line in text.splitlines())
+    """A model answer as a Markdown quote, so it does not blend into the notebook text.
+
+    marimo's Markdown starts a list only after a blank line, while models often put one
+    straight under a sentence; the blank line is added here.
+    """
+    import re
+
+    item = re.compile(r'\s*([*+-]|\d+[.)])\s')
+    out, previous = [], ''
+    for line in text.splitlines():
+        if item.match(line) and previous.strip() and not item.match(previous):
+            out.append('>')
+        out.append('> ' + line)
+        previous = line
+    return '\n'.join(out)
 
 
 def log_tail(lines: int = 20) -> str:

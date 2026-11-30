@@ -59,7 +59,7 @@ def _(mo, w1_app):
 
 
 @app.cell(hide_code=True)
-def _(mo, t, theme):
+def _(mo, t, theme, w1_app):
     mo.vstack([
         mo.md(t(
             'In diesem Workshop bauen Sie einen Chatbot, der Fragen zu drei wissenschaftlichen Papern beantwortet und zu jeder Antwort die Seite zeigt, von der sie stammt. Fünf kurze Notebooks bauen ihn Stück für Stück:\n\n'
@@ -75,7 +75,7 @@ def _(mo, t, theme):
             '4. answer from those chunks, with citations\n'
             '5. all pieces together in one chatbot',
         )),
-        mo.Html(f'<img src="/public/img/w1_overview_{t.lang}.svg" style="max-width:100%; width:860px" alt="'
+        mo.Html(f'<img src="{w1_app.svg_uri("overview", t.lang)}" style="max-width:100%; width:860px" alt="'
                 + t('Die zwei Hälften von RAG: die Dokumente einmal vorbereiten und jede Frage beantworten',
                     'The two halves of RAG: preparing the documents once, and answering every question') + '">'),
         mo.md(t(
@@ -84,7 +84,7 @@ def _(mo, t, theme):
             '### How the notebooks drive the chatbot\n\n'
             'Each chatbot step has an editor with the bot\'s code. The button **Save to app.py and start** writes that code to the file `app.py`. A Chainlit server watches the file and reloads the chat whenever it changes.',
         )),
-        mo.Html(f'<img src="/public/img/w1_live-reload_{t.lang}.svg" style="max-width:100%; width:860px" alt="'
+        mo.Html(f'<img src="{w1_app.svg_uri("live-reload", t.lang)}" style="max-width:100%; width:860px" alt="'
                 + t('Der Editor schreibt app.py, Chainlit bemerkt es und lädt den Chat im Browser neu',
                     'The editor writes app.py, Chainlit notices and reloads the chat in the browser') + '">'),
         mo.md(t('Jedes Notebook endet mit einer Aufgabe: kleine Änderungen am Chatbot, die Sie selbst ausprobieren.',
