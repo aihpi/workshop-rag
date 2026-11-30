@@ -1,11 +1,12 @@
 # Workshop guide
 
-Follow this page from top to bottom. It takes you from an empty machine to the last notebook, in the order the two workshops use them.
+Follow this page from top to bottom. It takes you from an empty machine to the last notebook, in the order the three workshops use them.
 
 The notebooks are [marimo](https://marimo.io) apps. You see explanations, figures and controls, and you can open the code behind any cell when you want to.
 
 | Workshop | Notebooks | Topic |
 |---|---|---|
+| RAG I | `w1_01` to `w1_05` | a document chatbot with page citations: Docling, chunks, embeddings, Qdrant, Chainlit |
 | RAG II | `w2_00` to `w2_04` | chunking, embeddings, retrieval, real-world document types, OCR |
 | RAG III | `w3_01` to `w3_04` | evaluation with RAGAS: ingestion, retrieval metrics, generation metrics |
 
@@ -43,7 +44,49 @@ A version number means step 1 is done.
 
 ---
 
-## Step 2: your first notebook
+## Step 2: RAG I, a chatbot in five notebooks
+
+RAG I builds a chatbot that answers questions about three scientific papers and links every claim to the page it comes from. It needs the API key from the first notebook on, and no Docker: the vector database runs inside Python. If you are here for RAG II or III only, skip to step 3.
+
+Put the key you got at the workshop into `notebooks/.env`. From `notebooks/`:
+
+```bash
+cp .env.example .env
+```
+
+Open `.env` in any editor and replace `your_openai_api_key_here` with the key. Then check the key and both models, and download Docling's models once (about 500 MB):
+
+```bash
+uv run python tools/check_setup_w1.py
+```
+
+**Check it worked:** the script ends with "You're ready for the workshop."
+
+Start the first notebook:
+
+```bash
+uv run marimo run w1_01_chat.py
+```
+
+| Notebook | What it teaches | Time |
+|---|---|---|
+| `w1_01_chat` | Talking to an LLM, and a first Chainlit chatbot | about 6 minutes |
+| `w1_02_documents` | Reading PDFs with Docling, and cutting them into chunks | about 7 minutes |
+| `w1_03_search` | Embeddings, Qdrant, and a search engine in the chat | about 8 minutes |
+| `w1_04_rag` | Answers with page citations, and which claims the papers back | about 11 minutes |
+| `w1_05_together` | Everything in one chatbot, and a PDF of your own | about 6 minutes |
+
+Every notebook has a code editor with the chatbot's code. The button **Save to app.py and start** writes that code to `work/w1/app.py` and starts the chatbot at http://localhost:8000. The chat reloads whenever you save again, and it keeps running while you move on to the next notebook. Run the notebooks in order, since each needs the files the one before saves in `work/w1/`.
+
+The notebooks open in German. For English, add `?lang=en` to the address in the browser, or start with `uv run marimo run w1_01_chat.py -- --lang en`.
+
+Everything you send, including the PDF of your own in `w1_05`, goes to the AISC gateway on our infrastructure in Potsdam. Use test or public documents only: a PDF with real text (not a scan), ideally under 20 pages.
+
+**Check it worked:** in `w1_01`, the table under "Connect to the model" shows a tick next to the API key, and after **Save to app.py and start** the chat at http://localhost:8000 answers.
+
+---
+
+## Step 3: RAG II, your first notebook
 
 This is the opening exercise of RAG II. Run it from `notebooks/`:
 
@@ -69,7 +112,7 @@ You run this notebook **twice**: once at the start of the workshop knowing nothi
 
 ---
 
-## Step 3: submitting your score
+## Step 4: submitting your score
 
 At the bottom of `w2_00`, tick the consent box and press **Submit**. The notebook sends your best configuration of the round.
 
@@ -88,9 +131,9 @@ If neither works, the notebook prints the lines to paste manually.
 
 ---
 
-## Step 4: add your API key
+## Step 5: add your API key
 
-From here on the notebooks call the AISC inference API. You get the key at the workshop.
+From here on the notebooks call the AISC inference API. You get the key at the workshop. If you followed step 2 for RAG I, the key is already in place and you can go on to step 6.
 
 From `notebooks/`:
 
@@ -106,7 +149,7 @@ Open `.env` in any editor and replace `your_openai_api_key_here` with the key yo
 
 ---
 
-## Step 5: start Qdrant
+## Step 6: start Qdrant
 
 Qdrant is the vector database the notebooks store embeddings in. It runs in Docker, so Docker itself has to be running first. Only `w2_03` needs it; the other notebooks do not. From the **repository root**, one level above `notebooks/`:
 
@@ -122,7 +165,7 @@ To stop it later: `docker compose down`.
 
 ---
 
-## Step 6: RAG II, the remaining notebooks
+## Step 7: RAG II, the remaining notebooks
 
 Run each the same way, from `notebooks/`:
 
@@ -143,7 +186,7 @@ Two notes on speed. `w2_03` downloads Docling's layout models the first time it 
 
 ---
 
-## Step 7: RAG III
+## Step 8: RAG III
 
 Same command, `w3_01` first:
 
@@ -162,7 +205,7 @@ All four notebooks read precomputed results from `data/cache/`, which ships with
 
 ### Before RAG III: your API key
 
-You get a key at the RAG III workshop, even if you skipped RAG I and II. Put it in `notebooks/.env` as in step 4: copy `.env.example` to `.env`, replace `your_openai_api_key_here` with the key, leave the other lines alone. Check: start `w3_01` and the setup table at the top shows a tick next to the API key. Without the key every notebook still runs; only the live buttons show a warning instead.
+You get a key at the RAG III workshop, even if you skipped RAG I and II. Put it in `notebooks/.env` as in step 5: copy `.env.example` to `.env`, replace `your_openai_api_key_here` with the key, leave the other lines alone. Check: start `w3_01` and the setup table at the top shows a tick next to the API key. Without the key every notebook still runs; only the live buttons show a warning instead.
 
 The caches come from `tools/precompute_w3_0*.py`; an instructor rebuilds one with `uv run python -m tools.precompute_w3_01` in `notebooks/` (needs the key and, for `w3_02` and `w3_03`, Qdrant).
 
@@ -170,7 +213,7 @@ The caches come from `tools/precompute_w3_0*.py`; an instructor rebuilds one wit
 
 ## Troubleshooting
 
-**The table at the top of a notebook shows a cross.** It names the fix underneath: a missing key points you at step 4, an unreachable Qdrant at step 5, a missing file at your clone. Fix it and re-run the cell.
+**The table at the top of a notebook shows a cross.** It names the fix underneath: a missing key points you at step 5, an unreachable Qdrant at step 6, a missing file at your clone. Fix it and re-run the cell.
 
 **`uv: command not found`.** Open a new terminal, so it picks up the command. If it is still missing, go back to [`workshop-getting-started`](https://github.com/aihpi/workshop-getting-started).
 
@@ -196,6 +239,7 @@ docker ps -a --filter name=qdrant
 |---|---|---|
 | `data/` | BSI IT-Grundschutz-Kompendium 2023 (PDF, Docling JSON, Markdown) and three human question sets with gold passages (GSKI). `data/grid/` holds the measured tables `w2_00` and `w2_01` read | BSI publications, free to use with source; question sets from the GSKI pilot project |
 | `raw_data/birds/` | 26 European bird species: photographs from Wikimedia Commons (CC0, CC BY, CC BY-SA; see `attribution.csv`) and the German Wikipedia article per species (CC BY-SA 4.0) | as listed per file |
+| `raw_data/papers/` | Three open-access papers from *Scientific Reports* for RAG I; see `SOURCES.md` there | CC BY 4.0 |
 | `raw_data/*.pdf` | BSI Standard 200-1 and two papers for the OCR notebook | BSI; publisher terms |
 | `processed/` | Pre-computed Docling outputs and chunk files, so the notebooks run without the slow conversion steps | derived |
 
@@ -233,6 +277,7 @@ Helpers that more than one notebook needs live in `ragkit/`. There is no install
 | `submit.py` | Anonymous score submission for `w2_00`: handles, the issue payload, reading a confirmed session back |
 | `viz.py` | Kernel density estimate, image grids, figure encoding |
 | `crawl.py` | Fetches the bird dataset from Wikimedia Commons and Wikipedia |
+| `w1_app.py` | RAG I: the paths under `work/w1/`, the app editor and the Chainlit server; the app templates live in `w1_apps/` |
 
 Embeddings are cached under `embedding_cache/`. Force recomputation with `ragkit.embed.RECREATE = True`.
 
@@ -250,6 +295,8 @@ uv run ruff check .
 | `run_grid.sbatch` | The same run as a batch job. Written for the HPI sc cluster and requires SLURM; every line that another cluster would have to change is marked `# ADJUST:` |
 | `run_extras.py` | The few measured facts a figure needs but a table cannot hold: the header projection, the token-limit error, the score densities, the Matryoshka curve |
 | `make_metric_animations.py` | Renders the three metric GIFs in `public/img/` |
+| `check_setup_w1.py` | Checks the key and the RAG I models, and downloads Docling's models before the workshop |
+| `make_w1_svgs.py` | Draws the RAG I diagrams in `public/img/`, in German and English |
 | `convert_nb.py`, `preconvert.py` | Convert a Jupyter notebook to a themed marimo notebook and report what still needs attention |
 
 ### Rebuilding the measured tables
