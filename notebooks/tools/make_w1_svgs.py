@@ -186,7 +186,7 @@ def draw():
         b += box(X(a), y, (z - a) * scale, 28, "data", rx=5)
         b += text((X(a) + X(z)) / 2, y + 19, L(f"Chunk {i + 1} · Zeichen {a} bis {z}", f"chunk {i + 1} · characters {a} to {z}"), "label", "middle", ' style="fill:#1f2933"')
     b += arrow([(X(0), 262), (X(800) - 2, 262)])
-    b += text((X(0) + X(800)) / 2, 280, L("nächster Chunk beginnt 800 später (Größe 1000 − Überlappung 200)", "next chunk starts 800 later (size 1000 − overlap 200)"), anchor="middle")
+    b += text(X(0), 280, L("nächster Chunk beginnt 800 später (Größe 1000 − Überlappung 200)", "next chunk starts 800 later (size 1000 − overlap 200)"))
     svg("chunking.svg", 2600 * scale + 2 * x0, 300, b,
         L("Eine Seite mit 2600 Zeichen wird in drei Chunks zu 1000 Zeichen geschnitten. Jeder Chunk beginnt 800 Zeichen nach dem vorigen, "
           "also teilen sich Nachbarn 200 Zeichen.",

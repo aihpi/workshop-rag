@@ -24,5 +24,5 @@ text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fil
 <rect x="520.0" y="172" width="300.0" height="28" rx="5" fill="#e8f0fe" stroke="#3b6fd8" stroke-width="1.5"/>
 <text class="label" x="670.0" y="191" text-anchor="middle" style="fill:#1f2933">Chunk 3 · Zeichen 1600 bis 2600</text>
 <path d="M40.0,262 L278.0,262" fill="none" stroke="#5f6b7a" stroke-width="1.5" marker-end="url(#arrow)"/>
-<text class="label" x="160.0" y="280" text-anchor="middle">nächster Chunk beginnt 800 später (Größe 1000 − Überlappung 200)</text>
+<text class="label" x="40.0" y="280" text-anchor="start">nächster Chunk beginnt 800 später (Größe 1000 − Überlappung 200)</text>
 </svg>
