@@ -157,8 +157,6 @@ def _(SCHMIDT_TABLE_PAGE, get_docs, mo, t, theme, w1_app):
         _prov = _table.prov[0]  # where Docling found the table: page and bounding box
         _crop = w1_app.pdf_region_png(w1_app.PAPERS_DIR / _name, _prov.page_no, _prov.bbox,
                                       _doc.pages[_prov.page_no].size.height)
-        _page = next(page for page in _r['pages']
-                     if page['source'] == _name and page['page'] == SCHMIDT_TABLE_PAGE)
         _frame = {'border': f'1px solid {theme.RULE}', 'border-radius': '2px', 'padding': '.75rem 1rem'}
 
         def _left(table_md):
@@ -174,8 +172,6 @@ def _(SCHMIDT_TABLE_PAGE, get_docs, mo, t, theme, w1_app):
             mo.md(t('Docling hat daraus eine echte Tabelle mit Zeilen und Spalten gemacht, samt Beschriftung:',
                     'Docling turned it into a real table with rows and columns, caption included:')),
             mo.md(_left(_table.export_to_markdown(doc=_doc))).style(_frame),
-            mo.accordion({t(f'Die ganze Seite {SCHMIDT_TABLE_PAGE} als Markdown', f'All of page {SCHMIDT_TABLE_PAGE} as Markdown'):
-                          mo.md(_page['text']).style(_frame)}),
         ])
     _out
     return
