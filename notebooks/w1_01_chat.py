@@ -238,9 +238,10 @@ def _(mo, t, theme, ui_vote, w1_app):
     else:
         w1_app.work_dir()
         w1_app.VOTE_PATH.write_text(ui_vote.value, encoding='utf-8')  # notebook 4 reminds you of it
-        _out = mo.Html(theme.feedback_box(None, mo.md(t(
-            'Merken Sie sich Ihre Wahl. Notebook 4 prüft genau diese Antwort am Paper.',
-            'Remember your answer. Notebook 4 checks this exact answer against the paper.')).text, t))
+        # Neither right nor wrong is revealed here: notebook 4 judges this exact answer against the paper.
+        _out = mo.Html(theme.info_box(t('Ihre Wahl ist gespeichert', 'Your choice is saved'), mo.md(t(
+            'Ob Sie sich auf diese Antwort verlassen konnten, zeigt Notebook 4: Es prüft genau diese Antwort am Paper.',
+            'Notebook 4 shows whether you could rely on this answer: it checks this exact answer against the paper.')).text))
     _out
     return
 
