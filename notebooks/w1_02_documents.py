@@ -145,19 +145,37 @@ def _(convert_papers, hybrid_chunks, json, mo, set_docs, t, ui_convert, w1_app):
 
 
 @app.cell(hide_code=True)
-def _(SCHMIDT_TABLE_PAGE, get_docs, mo, t, theme):
+def _(SCHMIDT_TABLE_PAGE, get_docs, mo, t, theme, w1_app):
     _r = get_docs()
     if _r is None:
         _out = mo.md('')
     elif 'error' in _r:
         _out = mo.md(t(f'**Das hat nicht geklappt:** {_r["error"]}', f'**That did not work:** {_r["error"]}'))
     else:
+        _name, _doc = next((name, doc) for name, doc in _r['documents'] if name.startswith('Schmidt'))
+        _table = _doc.tables[0]
+        _prov = _table.prov[0]  # where Docling found the table: page and bounding box
+        _crop = w1_app.pdf_region_png(w1_app.PAPERS_DIR / _name, _prov.page_no, _prov.bbox,
+                                      _doc.pages[_prov.page_no].size.height)
         _page = next(page for page in _r['pages']
-                     if page['source'].startswith('Schmidt') and page['page'] == SCHMIDT_TABLE_PAGE)
+                     if page['source'] == _name and page['page'] == SCHMIDT_TABLE_PAGE)
+        _frame = {'border': f'1px solid {theme.RULE}', 'border-radius': '2px', 'padding': '.75rem 1rem'}
+
+        def _left(table_md):
+            # Docling's separator row is |-----|-----|; ':---' per cell aligns every column left
+            return '\n'.join('|' + '|'.join(':---' for _ in line.strip('|').split('|')) + '|'
+                             if line.startswith('|') and set(line) <= set('|-: ') else line
+                             for line in table_md.splitlines())
+
         _out = mo.vstack([
-            mo.md(t(f'Docling hat **{len(_r["pages"])} Seiten** gelesen. Hier ist Seite {SCHMIDT_TABLE_PAGE} des Schmidt-Papers, so wie Docling sie sieht. Die Tabelle ist als Tabelle angekommen.',
-                    f'Docling read **{len(_r["pages"])} pages**. Here is page {SCHMIDT_TABLE_PAGE} of the Schmidt paper as Docling sees it. The table came through as a table.')),
-            mo.md(_page['text']).style({'border': f'1px solid {theme.RULE}', 'border-radius': '2px', 'padding': '.75rem 1rem'}),
+            mo.md(t(f'Docling hat **{len(_r["pages"])} Seiten** gelesen. Auf Seite {SCHMIDT_TABLE_PAGE} des Schmidt-Papers steht eine Tabelle. Im PDF ist sie nur eine Menge Zeichen an bestimmten Stellen:',
+                    f'Docling read **{len(_r["pages"])} pages**. Page {SCHMIDT_TABLE_PAGE} of the Schmidt paper has a table. In the PDF it is only a set of characters at certain positions:')),
+            mo.image(_crop, width=700).style(_frame),
+            mo.md(t('Docling hat daraus eine echte Tabelle mit Zeilen und Spalten gemacht, samt Beschriftung:',
+                    'Docling turned it into a real table with rows and columns, caption included:')),
+            mo.md(_left(_table.export_to_markdown(doc=_doc))).style(_frame),
+            mo.accordion({t(f'Die ganze Seite {SCHMIDT_TABLE_PAGE} als Markdown', f'All of page {SCHMIDT_TABLE_PAGE} as Markdown'):
+                          mo.md(_page['text']).style(_frame)}),
         ])
     _out
     return
@@ -276,17 +294,64 @@ def _(mo):
 
 
 @app.cell(hide_code=True)
-def _(get_docs, mo, t, w1_app):
+def _(get_docs, mo, t, theme, w1_app):
+    import re as _re
+    from html import escape as _escape
+
+    def _rows(text, keys):
+        """The chunk's table text, cut into one string per table row (the words stay as they are).
+
+        The chunker writes every cell as "row, column = value."; a row starts where one of the
+        row names from Docling's table follows the start of the text or the end of a sentence.
+        """
+        if not keys:
+            return [text]
+        starts = [m.start() for m in _re.finditer(r'(?:^|(?<=\. ))(?:' + '|'.join(map(_re.escape, keys)) + r'), ', text)]
+        if not starts or starts[0] != 0:
+            starts = [0, *starts]
+        pieces = [text[a:b].strip() for a, b in zip(starts, starts[1:] + [len(text)])]
+        rows = []
+        for piece in pieces:  # the three cells of one row arrive one after the other
+            if rows and piece.split(', ', 1)[0] == rows[-1].split(', ', 1)[0]:
+                rows[-1] += ' ' + piece
+            else:
+                rows.append(piece)
+        return rows
+
     _r = get_docs()
     if _r is None or 'hybrid' not in _r:
         _out = mo.md(t('*Wandeln Sie zuerst oben die Paper um, dann steht hier der Chunk mit der Tabelle des Schmidt-Papers.*',
                        '*Convert the papers above first; then the chunk with the Schmidt paper\'s table appears here.*'))
     else:
         _table = next(item for item in _r['hybrid'] if item['source'].startswith('Schmidt') and 'Table 1.' in item['text'])
+        _doc = next(doc for name, doc in _r['documents'] if name.startswith('Schmidt'))
+        _keys = [str(k) for k in _doc.tables[0].export_to_dataframe(doc=_doc).iloc[:, 0]]
+        _lines = _table['text'].splitlines()
+        _heading = ' '.join(line for line in _lines if not line.startswith('|')).strip()
+        _cells = [line.strip().strip('|').strip() for line in _lines if line.startswith('|')]
+        _cells = [cell for cell in _cells if cell != '-']  # the chunker's empty header row
+        _caption = next((cell for cell in _cells if cell.startswith('Table')), '')
+        _body = ' '.join(cell for cell in _cells if cell != _caption)
+
+        def _label(text):
+            return f'<div style="color:{theme.GREY};font-size:.85rem;margin-top:.6rem">{_escape(text)}</div>'
+
+        _card = mo.Html(
+            '<div style="border:1px solid ' + theme.RULE + ';border-radius:2px;padding:.25rem 1rem .75rem">'
+            + _label(t('Überschrift, vom Chunker vor den Chunk gesetzt', 'Heading, put in front of the chunk by the chunker'))
+            + f'<div><b>{_escape(_heading)}</b></div>'
+            + _label(t('Tabellenbeschriftung', 'Table caption'))
+            + f'<div><i>{_escape(_caption)}</i></div>'
+            + _label(t('Tabelle: jede Zeile als Sätze "Zeile, Spalte = Wert". Die letzte Zeile bricht ab, weil dort der Chunk endet.',
+                       'Table: each row as sentences "row, column = value". The last row breaks off because the chunk ends there.'))
+            + '<ul style="margin:.25rem 0 0 1.1rem">' + ''.join(f'<li style="margin-bottom:.35rem">{_escape(row)}</li>' for row in _rows(_body, _keys)) + '</ul>'
+            + '</div>')
         _out = mo.vstack([
-            mo.md(t(f'Der HybridChunker ergibt **{len(_r["hybrid"])} Chunks**. Das ist der erste Chunk mit der Tabelle des Schmidt-Papers:',
-                    f'The HybridChunker gives **{len(_r["hybrid"])} chunks**. This is the first chunk with the Schmidt paper\'s table:')),
-            mo.md(f'```text\n{_table["text"]}\n```'),
+            mo.md(t(f'Der HybridChunker ergibt **{len(_r["hybrid"])} Chunks**. Das ist der erste Chunk mit der Tabelle des Schmidt-Papers. Der Chunker hat die Tabelle in Sätze umgeschrieben, damit jede Zeile auch allein verständlich ist:',
+                    f'The HybridChunker gives **{len(_r["hybrid"])} chunks**. This is the first chunk with the Schmidt paper\'s table. The chunker rewrote the table as sentences, so each row makes sense on its own:')),
+            _card,
+            mo.accordion({t('Der Text genau so, wie er eingebettet wird', 'The text exactly as it is embedded'):
+                          mo.Html(f'<pre style="white-space:pre-wrap;font-size:.8rem">{_escape(_table["text"])}</pre>')}),
             mo.md(t(f'Vergleichen Sie ihn mit der Tabelle in den Chunks fester Größe. Notebook 3 arbeitet mit diesen Chunks weiter, deshalb hat der Knopf sie in `work/w1/{w1_app.CHUNKS_PATH.name}` gespeichert.',
                     f'Compare it with the table in the fixed chunks. Notebook 3 continues with these chunks, so the button saved them to `work/w1/{w1_app.CHUNKS_PATH.name}`.')),
         ])

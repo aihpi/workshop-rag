@@ -54,6 +54,25 @@ def svg_uri(name: str, lang: str) -> str:
     return 'data:image/svg+xml;base64,' + base64.b64encode(data).decode('ascii')
 
 
+def pdf_region_png(pdf_path: Path, page_no: int, bbox, page_height: float, scale: float = 2.0, margin: int = 6) -> bytes:
+    """A region of a PDF page as PNG bytes, for showing what Docling found next to the original.
+
+    `bbox` is a Docling bounding box (l, t, r, b in points, origin bottom left), `page_no` counts
+    from 1 like Docling's pages. pypdfium2 comes with Docling.
+    """
+    import io
+
+    import pypdfium2 as pdfium
+
+    image = pdfium.PdfDocument(pdf_path)[page_no - 1].render(scale=scale).to_pil()
+    left, right = bbox.l * scale, bbox.r * scale
+    top, bottom = (page_height - bbox.t) * scale, (page_height - bbox.b) * scale  # flip to top-left origin
+    box = (max(0, left - margin), max(0, top - margin), min(image.width, right + margin), min(image.height, bottom + margin))
+    buffer = io.BytesIO()
+    image.crop(tuple(int(v) for v in box)).save(buffer, format='PNG')
+    return buffer.getvalue()
+
+
 def template(name: str) -> str:
     """The starting code of one app step, e.g. '01_chat.py'."""
     return (APPS_DIR / name).read_text(encoding='utf-8')
