@@ -99,7 +99,9 @@ def app_editor(mo, name: str, t, min_height: int = 260):
     """
     editor = mo.ui.code_editor(value=template(name), language='python', min_height=min_height,
                                label=t(f'Ihre App (Vorlage: w1_apps/{name})', f'Your app (template: w1_apps/{name})'))
-    button = mo.ui.run_button(label=t('In app.py speichern und starten', 'Save to app.py and start'))
+    from .theme import cta_label
+
+    button = mo.ui.run_button(label=cta_label(t('In app.py speichern und starten', 'Save to app.py and start')))
     return editor, button
 
 
