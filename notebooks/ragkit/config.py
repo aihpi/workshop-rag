@@ -64,6 +64,11 @@ RAG_MODEL_NAME = 'openai/gpt-oss-120b'               # RAG-Generierung via LiteL
 EVALUATOR_MODEL_NAME = 'gpt-oss-120b'  # 'llama-3-3-70b' or 'openai/gpt-oss-120b' # RAGAS-Evaluator via LangChain
 API_BASE_URL = os.getenv('OPENAI_API_BASE', 'https://api.aisc.hpi.de/')
 
+# --- RAG I (w1 notebooks): one chat and one embedding model, without the LiteLLM prefix ---
+# The Chainlit apps in w1_apps/ read the same two variables with the same defaults.
+W1_CHAT_MODEL = os.getenv('CHAT_MODEL', 'gemma-4-31b')
+W1_EMBED_MODEL = os.getenv('EMBED_MODEL', 'octen-embedding-8b')
+
 # --- Embedding-Modell-Registry ---
 # Jedes Modell hat spezifische Einschränkungen (z.B. Token-Limits).
 # max_chars: Maximale Zeichenanzahl pro Text vor dem Embedding (None = kein Limit)

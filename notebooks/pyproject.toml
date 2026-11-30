@@ -1,13 +1,14 @@
 [project]
 name = "rag-notebooks"
 version = "0.1.0"
-description = "marimo notebooks for the RAG workshop series: chunking, embeddings, retrieval, document types, evaluation."
+description = "marimo notebooks for the RAG workshop series: a first chatbot, chunking, embeddings, retrieval, document types, evaluation."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "marimo>=0.24",
     "ipython>=8.0",
-    "docling>=2.74.0",
+    "docling>=2.118.0",  # below this, docling-parse leaks ligatures as glyph names (RAG I)
+    "chainlit==2.11.0",  # the RAG I chatbot
     "litellm>=1.0.0",
     "easyocr>=1.7.2",
     "pdf2image>=1.17.0",
