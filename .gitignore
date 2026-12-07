@@ -4,10 +4,6 @@ venv/
 env/
 ENV/
 
-# Data folders (for testing)
-data/
-!notebooks/data/
-todo/
 tmp/
 
 # Python
@@ -71,10 +67,6 @@ notebooks/figures/
 # Cached embeddings (regenerated per machine)
 notebooks/embedding_cache/
 
-# Local artefacts from earlier app versions
-models/
-chat_history/
-
 # marimo session cache
 __marimo__/
 
@@ -84,4 +76,5 @@ __marimo__/
 # Qdrant snapshots of the w3 collections (about 150 MB, shared outside git)
 notebooks/data/qdrant_snapshot/
 
-notebooks_old/
+# RAG I: the Chainlit app, chunks and logs the w1 notebooks write
+notebooks/work/
