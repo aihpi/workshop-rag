@@ -3,7 +3,7 @@
 Run from this folder:  uv run --with python-pptx --with "qrcode[pil]" python build_rag_i.py [--lang de|en]
 Without --lang it builds both. Writes ../rag_i_slides_german.pptx and ../rag_i_slides_english.pptx, and a PDF next
 to each when LibreOffice (soffice) is installed; otherwise export the PDF from PowerPoint: File > Export > PDF.
-Needs rsvg-convert (brew install librsvg) to turn the notebook diagrams (notebooks/public/img/w1_*_de|en.svg) into pictures.
+Needs rsvg-convert (macOS: brew install librsvg; Debian and Ubuntu: apt install librsvg2-bin) to turn the notebook diagrams (notebooks/public/img/w1_*_de|en.svg) into pictures.
 Every text on a slide and every speaker note is a pair L(german, english).
 Layout and images follow the KISZ deck from the Brandenburger Digitaltag 2026.
 """

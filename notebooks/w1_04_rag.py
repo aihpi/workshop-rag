@@ -60,7 +60,7 @@ def _(mo):
     get_rag, set_rag = mo.state(None)  # {'limit', 'answer', 'hits', 'context'} after "Ask with context"
     get_judge, set_judge = mo.state(None)  # the judge's verdict on that answer
     get_voted_judge, set_voted_judge = mo.state(None)  # the judge's verdict on notebook 1's answer
-    get_saved, set_saved = mo.state(None)  # {'name': template, 'started': bool} after a save
+    get_saved, set_saved = mo.state(None)  # {'name': template, 'status': w1_app.start() status} after a save
     return get_judge, get_rag, get_saved, get_voted_judge, set_judge, set_rag, set_saved, set_voted_judge
 
 
@@ -86,26 +86,24 @@ def _(mo, t, theme):
 
 
 @app.cell(hide_code=True)
-def _(INDEX_PATH, mo, t, theme, w1_app):
+def _(mo, t, theme, w1_app):
     mo.vstack([
         mo.md(t('## Die Paper laden', '## Load the papers')),
         mo.md(t('Zuerst dasselbe wie in Notebook 3: Das Notebook lädt den Index in Qdrant und definiert `search()`.',
                 'First the same setup as in notebook 3: load the index into Qdrant and define `search()`.')),
         mo.md(w1_app.status_md(t)),
-        mo.md('') if INDEX_PATH.exists() else theme.frame(t('Der Index fehlt', 'The index is missing'), t(
-            f'Notebook 3 schreibt ihn nach `{INDEX_PATH}`. Führen Sie zuerst Notebook 3 aus und laden Sie dann diese Seite neu.',
-            f'Notebook 3 writes it to `{INDEX_PATH}`. Run notebook 3 first, then reload this page.')),
+        theme.frame(*w1_app.index_problem(t)) if w1_app.index_problem(t) else mo.md(''),
     ])
     return
 
 
 @app.cell(hide_code=True)
 def _(API_BASE_URL, Distance, INDEX_PATH, OpenAI, PointStruct, QdrantClient, VectorParams, W1_CHAT_MODEL,
-      W1_EMBED_MODEL, json, mo, os):
+      W1_EMBED_MODEL, json, mo, os, w1_app):
     CHAT_MODEL, EMBED_MODEL = W1_CHAT_MODEL, W1_EMBED_MODEL  # gemma-4-31b and octen-embedding-8b, unless notebooks/.env names others
     llm = OpenAI(base_url=API_BASE_URL, api_key=os.getenv("OPENAI_API_KEY", ""))
 
-    mo.stop(not INDEX_PATH.exists())  # notebook 3 writes the index; without it there is nothing to search
+    mo.stop(not w1_app.index_ready())  # notebook 3 writes the index; without it there is nothing to search
     chunks = json.loads(INDEX_PATH.read_text(encoding="utf-8"))
     db = QdrantClient(":memory:")
     db.create_collection(
@@ -449,17 +447,17 @@ def _(mo, t, w1_app):
 @app.cell(hide_code=True)
 def _(editor, mo, set_saved, ui_save, w1_app):
     mo.stop(not ui_save.value)
-    set_saved({'name': '04_rag.py', 'started': w1_app.save_app(editor.value)})
+    set_saved({'name': '04_rag.py', 'status': w1_app.save_app(editor.value)})
     return
 
 
 @app.cell(hide_code=True)
 def _(QUESTION, get_saved, mo, t, w1_app):
-    _note = w1_app.saved_md(t, get_saved(), '04_rag.py')
-    mo.md(_note + t('\n\nStellen Sie dem Bot die Frage von oben:', '\n\nAsk the bot the question from above:')
+    mo.md(w1_app.saved_md(t, get_saved(), '04_rag.py', then=(
+        t('\n\nStellen Sie dem Bot die Frage von oben:', '\n\nAsk the bot the question from above:')
           + f'\n\n> *{QUESTION}*\n\n'
           + t('Klicken Sie dann eine Quelle an und klappen Sie den Suchschritt auf.',
-              'Then click a source and unfold the search step.') if _note else '')
+              'Then click a source and unfold the search step.'))))
     return
 
 

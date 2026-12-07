@@ -54,7 +54,7 @@ def _(mo, w1_app):
     get_hello, set_hello = mo.state(None)
     get_answer, set_answer = mo.state(
         {'text': w1_app.ANSWER_PATH.read_text(encoding='utf-8')} if w1_app.ANSWER_PATH.exists() else None)
-    get_saved, set_saved = mo.state(None)  # {'name': template, 'started': bool} after a save
+    get_saved, set_saved = mo.state(None)  # {'name': template, 'status': w1_app.start() status} after a save
     return get_answer, get_hello, get_saved, set_answer, set_hello, set_saved
 
 
@@ -197,6 +197,7 @@ def _(QUESTION, ask, mo, set_answer, t, ui_ask, w1_app):
             _answer = ask(QUESTION)
             w1_app.work_dir()
             w1_app.ANSWER_PATH.write_text(_answer, encoding='utf-8')  # notebook 4 checks this answer
+            w1_app.VOTE_PATH.unlink(missing_ok=True)  # a vote on the previous answer does not count for this one
             set_answer({'text': _answer})
         except Exception as error:  # noqa: BLE001 - show any gateway problem instead of a traceback
             set_answer({'error': str(error)})
@@ -204,7 +205,8 @@ def _(QUESTION, ask, mo, set_answer, t, ui_ask, w1_app):
 
 
 @app.cell(hide_code=True)
-def _(mo, t):
+def _(get_answer, mo, t):
+    get_answer()  # every new answer gets a fresh, empty vote
     ui_vote = mo.ui.radio(
         {t('Ja, so wie sie ist', 'Yes, as it is'): 'yes',
          t('Ja, nach kurzer Prüfung', 'Yes, after a quick check'): 'check',
@@ -266,14 +268,14 @@ def _(mo, t, w1_app):
 @app.cell(hide_code=True)
 def _(editor_echo, mo, set_saved, ui_save_echo, w1_app):
     mo.stop(not ui_save_echo.value)
-    set_saved({'name': '01_echo.py', 'started': w1_app.save_app(editor_echo.value)})
+    set_saved({'name': '01_echo.py', 'status': w1_app.save_app(editor_echo.value)})
     return
 
 
 @app.cell(hide_code=True)
 def _(get_saved, mo, t, w1_app):
-    _note = w1_app.saved_md(t, get_saved(), '01_echo.py')
-    mo.md(_note + t(' Sagen Sie etwas, der Bot wiederholt es.', ' Say something; the bot repeats it.') if _note else '')
+    mo.md(w1_app.saved_md(t, get_saved(), '01_echo.py', then=(
+        t(' Sagen Sie etwas, der Bot wiederholt es.', ' Say something; the bot repeats it.'))))
     return
 
 
@@ -299,15 +301,15 @@ def _(mo, t, w1_app):
 @app.cell(hide_code=True)
 def _(editor_chat, mo, set_saved, ui_save_chat, w1_app):
     mo.stop(not ui_save_chat.value)
-    set_saved({'name': '01_chat.py', 'started': w1_app.save_app(editor_chat.value)})
+    set_saved({'name': '01_chat.py', 'status': w1_app.save_app(editor_chat.value)})
     return
 
 
 @app.cell(hide_code=True)
 def _(get_saved, mo, t, w1_app):
-    _note = w1_app.saved_md(t, get_saved(), '01_chat.py')
-    mo.md(_note + t(' Chatten Sie mit dem Bot: Erinnert er sich an das, was Sie vor zwei Nachrichten gesagt haben?',
-                    ' Chat with the bot: does it remember what you said two messages ago?') if _note else '')
+    mo.md(w1_app.saved_md(t, get_saved(), '01_chat.py', then=(
+        t(' Chatten Sie mit dem Bot: Erinnert er sich an das, was Sie vor zwei Nachrichten gesagt haben?',
+                    ' Chat with the bot: does it remember what you said two messages ago?'))))
     return
 
 

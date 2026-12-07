@@ -50,9 +50,47 @@ def test_app_env_has_gateway_and_models():
 
 def test_saved_md_only_for_its_editor():
     assert w1_app.saved_md(_t, None, '01_echo.py') == ''
-    assert w1_app.saved_md(_t, {'name': '01_chat.py', 'started': False}, '01_echo.py') == ''
-    note = w1_app.saved_md(_t, {'name': '01_echo.py', 'started': True}, '01_echo.py')
+    assert w1_app.saved_md(_t, {'name': '01_chat.py', 'status': 'running'}, '01_echo.py') == ''
+    note = w1_app.saved_md(_t, {'name': '01_echo.py', 'status': 'started'}, '01_echo.py')
     assert w1_app.URL in note and 'starting' in note
+    assert 'restarting' in w1_app.saved_md(_t, {'name': '01_echo.py', 'status': 'restarted'}, '01_echo.py')
+
+
+def test_saved_md_reports_a_port_conflict():
+    note = w1_app.saved_md(_t, {'name': '01_echo.py', 'status': 'conflict'}, '01_echo.py')
+    assert 'port 8000 is taken' in note and w1_app.URL not in note
+    assert 'TRY' not in w1_app.saved_md(_t, {'name': '01_echo.py', 'status': 'conflict'}, '01_echo.py', then='TRY')
+    assert w1_app.saved_md(_t, {'name': '01_echo.py', 'status': 'running'}, '01_echo.py', then='TRY').endswith('TRY')
+
+
+def test_port_owner_tells_a_foreign_server_from_chainlit(monkeypatch):
+    """A web server on the port that is not Chainlit counts as 'other', so start() does not claim it."""
+    import http.server
+    import threading
+
+    class Page(http.server.BaseHTTPRequestHandler):
+        body = b'<html><title>Something else</title></html>'
+
+        def do_GET(self):
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(self.body)
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.HTTPServer(('127.0.0.1', 0), Page)
+    port = server.server_address[1]
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setattr(w1_app, 'PORT', port)
+    monkeypatch.setattr(w1_app, 'URL', f'http://localhost:{port}')
+    try:
+        assert w1_app.port_owner() == 'other'
+        assert w1_app.start() == 'conflict'
+        Page.body = b'<html><meta property="og:url" content="https://github.com/Chainlit/chainlit"></html>'
+        assert w1_app.port_owner() == 'chainlit'
+    finally:
+        server.shutdown()
 
 
 def test_quote_marks_every_line():

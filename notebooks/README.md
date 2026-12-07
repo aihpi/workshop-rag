@@ -32,7 +32,7 @@ cd workshop-rag/notebooks
 uv sync
 ```
 
-The clone downloads about 200 MB (a PDF corpus, bird photographs, slides, pre-computed results), so give it a minute. `uv sync` reads `pyproject.toml` and builds an isolated environment in `.venv/`; it does not touch any other Python on your machine. It downloads PyTorch, Docling and their models, several GB in total (about 8 GB on Linux, where PyTorch brings its CUDA libraries), so run it at home before the workshop rather than on the workshop Wi-Fi.
+The clone downloads about 270 MB (a PDF corpus, bird photographs, slides, pre-computed results), so give it a minute. `uv sync` reads `pyproject.toml` and builds an isolated environment in `.venv/`; it does not touch any other Python on your machine. It downloads PyTorch, Docling and their models, several GB in total (about 8 GB on Linux, where PyTorch brings its CUDA libraries), so run it at home before the workshop rather than on the workshop Wi-Fi.
 
 **Check it worked:**
 
@@ -284,6 +284,8 @@ Embeddings are cached under `embedding_cache/`. Force recomputation with `ragkit
 ```bash
 uv run pytest -q
 ```
+
+In a fresh clone, pytest skips six RAG I tests: they read `work/w1/chunks.json` and `work/w1/index.json`, which notebooks `w1_02` and `w1_03` write. Run those two notebooks once and all tests run. The tests that call the gateway also need the key in `.env`.
 
 ```bash
 uv run ruff check .

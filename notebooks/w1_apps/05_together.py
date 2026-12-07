@@ -2,6 +2,7 @@ import json
 import os
 import re
 import shutil
+import uuid
 from pathlib import Path
 
 import chainlit as cl
@@ -10,7 +11,7 @@ from docling.datamodel.base_models import InputFormat
 from docling.datamodel.pipeline_options import PdfPipelineOptions
 from docling.document_converter import DocumentConverter, PdfFormatOption
 from dotenv import load_dotenv
-from openai import AsyncOpenAI
+from openai import AsyncOpenAI, OpenAIError
 from qdrant_client import QdrantClient
 from qdrant_client.models import Distance, PointStruct, VectorParams
 
@@ -96,7 +97,8 @@ store([{**item, "path": f"{PAPERS}/{item['source']}"} for item in paper_chunks])
 async def add_pdf(path, name):
     """The 'ahead of time' half for one new PDF: read, chunk, embed, store."""
     # Chainlit deletes uploads when the chat ends; a copy keeps the source links working in later chats.
-    kept = Path("uploads") / Path(name).name
+    # The random prefix keeps two uploads with the same file name apart.
+    kept = Path("uploads") / f"{uuid.uuid4().hex[:8]}_{Path(name).name}"
     kept.parent.mkdir(exist_ok=True)
     shutil.copyfile(path, kept)
     path = str(kept)
@@ -158,7 +160,11 @@ async def on_message(message: cl.Message):
     async for part in stream:
         if part.choices and part.choices[0].delta.content:
             await answer.stream_token(part.choices[0].delta.content)
-    score = await faithfulness(answer.content, context)
+    # A failed judge call or a reply in the wrong shape costs only the score, never the answer and its sources.
+    try:
+        score = await faithfulness(answer.content, context)
+    except (OpenAIError, ValueError, KeyError, TypeError):
+        score = None
     if score is not None:
         answer.content += f"\n\n*Faithfulness: {score:.2f}*"
 
@@ -167,7 +173,7 @@ async def on_message(message: cl.Message):
     for number in sorted({int(found) for found in re.findall(r"\[(\d+)\]", answer.content)}):
         if 1 <= number <= len(hits):
             payload = hits[number - 1].payload
-            name = f"{payload['source'].removesuffix('.pdf')}, p. {payload['page']}"
+            name = f"[{number}] {payload['source'].removesuffix('.pdf')}, p. {payload['page']}"
             pdfs[name] = cl.Pdf(name=name, path=payload["path"], page=payload["page"], display="side")
     if pdfs:
         answer.content += "\n\n**Sources:** " + " · ".join(pdfs)

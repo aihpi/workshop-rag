@@ -47,7 +47,7 @@ def _(i18n, ui_lang, ui_scope):
 @app.cell(hide_code=True)
 def _(mo):
     # What this notebook remembers between cells
-    get_saved, set_saved = mo.state(None)  # {'name': template, 'started': bool} after a save
+    get_saved, set_saved = mo.state(None)  # {'name': template, 'status': w1_app.start() status} after a save
     return get_saved, set_saved
 
 
@@ -97,9 +97,7 @@ def _(mo, t, theme, w1_app):
             'Die App startet mit den drei Papern aus Notebook 3. Neu ist `add_pdf()`: Hängen Sie ein PDF an eine Nachricht, und die App durchläuft die ganze obere Reihe des Bildes live im Chat: lesen, schneiden, einbetten, speichern. Jeder davon ist ein eigener Schritt, Sie können also zusehen. Unter jeder Antwort steht jetzt ihre Faithfulness-Bewertung: Das ist der Richter aus Notebook 4, eingebaut.',
             "The app starts with the three papers from notebook 3. New is `add_pdf()`: attach a PDF to a message and it runs the whole top row of the picture live, in the chat: read, chunk, embed, store. One step for each, so you can watch it. Under every answer you now see its faithfulness score: that is notebook 4's judge, built in.",
         )),
-        mo.md('') if w1_app.INDEX_PATH.exists() else theme.frame(t('Der Index fehlt', 'The index is missing'), t(
-            f'Die App lädt die Paper aus `{w1_app.INDEX_PATH}`, und Notebook 3 schreibt diese Datei. Führen Sie zuerst Notebook 3 aus.',
-            f'The app loads the papers from `{w1_app.INDEX_PATH}`, which notebook 3 writes. Run notebook 3 first.')),
+        theme.frame(*w1_app.index_problem(t)) if w1_app.index_problem(t) else mo.md(''),
         editor,
         ui_save,
     ])
@@ -109,15 +107,15 @@ def _(mo, t, theme, w1_app):
 @app.cell(hide_code=True)
 def _(editor, mo, set_saved, ui_save, w1_app):
     mo.stop(not ui_save.value)
-    set_saved({'name': '05_together.py', 'started': w1_app.save_app(editor.value)})
+    set_saved({'name': '05_together.py', 'status': w1_app.save_app(editor.value)})
     return
 
 
 @app.cell(hide_code=True)
 def _(get_saved, mo, t, w1_app):
-    _note = w1_app.saved_md(t, get_saved(), '05_together.py')
-    mo.md(_note + t(' Fragen Sie nach den Papern: Unter jeder Antwort erscheint die Faithfulness-Bewertung. Hängen Sie dann ein PDF an.',
-                    ' Ask about the papers: the faithfulness score appears under every answer. Then attach a PDF.') if _note else '')
+    mo.md(w1_app.saved_md(t, get_saved(), '05_together.py', then=(
+        t(' Fragen Sie nach den Papern: Unter jeder Antwort erscheint die Faithfulness-Bewertung. Hängen Sie dann ein PDF an.',
+                    ' Ask about the papers: the faithfulness score appears under every answer. Then attach a PDF.'))))
     return
 
 

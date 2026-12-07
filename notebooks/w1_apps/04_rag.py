@@ -76,7 +76,7 @@ async def on_message(message: cl.Message):
     for number in sorted({int(found) for found in re.findall(r"\[(\d+)\]", answer.content)}):
         if 1 <= number <= len(hits):
             source, page = hits[number - 1].payload["source"], hits[number - 1].payload["page"]
-            name = f"{source.removesuffix('.pdf')}, p. {page}"
+            name = f"[{number}] {source.removesuffix('.pdf')}, p. {page}"
             pdfs[name] = cl.Pdf(name=name, path=f"{PAPERS}/{source}", page=page, display="side")
     if pdfs:
         answer.content += "\n\n**Sources:** " + " · ".join(pdfs)

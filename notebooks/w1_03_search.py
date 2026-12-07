@@ -55,9 +55,9 @@ def _(json, mo, w1_app):
     get_sims, set_sims = mo.state(None)  # the sentence comparison, or {'error'}
     get_index, set_index = mo.state(
         {'chunks': json.loads(w1_app.INDEX_PATH.read_text(encoding='utf-8')), 'loaded': True}
-        if w1_app.INDEX_PATH.exists() else None)
+        if w1_app.index_ready() else None)  # vectors of another embedding model would not fit
     get_hits, set_hits = mo.state(None)  # the last search, or {'error'}
-    get_saved, set_saved = mo.state(None)  # {'name': template, 'started': bool} after a save
+    get_saved, set_saved = mo.state(None)  # {'name': template, 'status': w1_app.start() status} after a save
     return get_hits, get_index, get_saved, get_sims, set_hits, set_index, set_saved, set_sims
 
 
@@ -227,7 +227,7 @@ def _(embed_chunks, json, mo, set_index, t, ui_embed, w1_app):
             _chunks = json.loads(w1_app.CHUNKS_PATH.read_text(encoding='utf-8'))
             embed_chunks(_chunks, progress=lambda starts: mo.status.progress_bar(
                 starts, title=t('Die Chunks werden eingebettet ...', 'Embedding the chunks ...'), remove_on_exit=True))
-            w1_app.INDEX_PATH.write_text(json.dumps(_chunks), encoding='utf-8')  # the chatbot loads this file
+            w1_app.write_index(_chunks)  # the chatbot loads this file
             set_index({'chunks': _chunks, 'loaded': False})
         except Exception as error:  # noqa: BLE001 - show any gateway problem instead of a traceback
             _message = str(error)
@@ -239,7 +239,10 @@ def _(embed_chunks, json, mo, set_index, t, ui_embed, w1_app):
 def _(get_index, mo, t, w1_app):
     _r = get_index()
     _file = f'`work/w1/{w1_app.INDEX_PATH.name}`'
-    if _r is None:
+    if _r is None and w1_app.INDEX_PATH.exists():
+        _out = mo.md(t(f'*{_file} stammt von einem anderen Embedding-Modell: Klicken Sie auf den Knopf, um neu einzubetten.*',
+                       f'*{_file} comes from another embedding model: click the button to embed again.*'))
+    elif _r is None:
         _out = mo.md(t('*Noch kein Index: Klicken Sie auf den Knopf.*', '*No index yet: click the button.*'))
     elif 'error' in _r:
         _out = mo.md(t(f'**Das hat nicht geklappt:** {_r["error"]}', f'**That did not work:** {_r["error"]}'))
@@ -391,15 +394,15 @@ def _(mo, t, w1_app):
 @app.cell(hide_code=True)
 def _(editor, mo, set_saved, ui_save, w1_app):
     mo.stop(not ui_save.value)
-    set_saved({'name': '03_search.py', 'started': w1_app.save_app(editor.value)})
+    set_saved({'name': '03_search.py', 'status': w1_app.save_app(editor.value)})
     return
 
 
 @app.cell(hide_code=True)
 def _(get_saved, mo, t, w1_app):
-    _note = w1_app.saved_md(t, get_saved(), '03_search.py')
-    mo.md(_note + t(' Stellen Sie ein paar Fragen, auch eine, die die Paper nicht beantworten können, etwa *What is the capital of France?* Die Suche liefert immer etwas: die nächsten Chunks, egal wie weit sie entfernt sind.',
-                    ' Ask a few questions, including one the papers can\'t answer, like *What is the capital of France?* Search always returns something: the closest chunks, however far away they are.') if _note else '')
+    mo.md(w1_app.saved_md(t, get_saved(), '03_search.py', then=(
+        t(' Stellen Sie ein paar Fragen, auch eine, die die Paper nicht beantworten können, etwa *What is the capital of France?* Die Suche liefert immer etwas: die nächsten Chunks, egal wie weit sie entfernt sind.',
+                    ' Ask a few questions, including one the papers can\'t answer, like *What is the capital of France?* Search always returns something: the closest chunks, however far away they are.'))))
     return
 
 

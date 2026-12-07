@@ -54,7 +54,7 @@ def _(i18n, ui_lang, ui_scope):
 def _(mo):
     # What this notebook remembers between cells
     get_docs, set_docs = mo.state(None)  # {'pages', 'documents', 'hybrid'} after the conversion, or {'error'}
-    get_saved, set_saved = mo.state(None)  # {'name': template, 'started': bool} after a save
+    get_saved, set_saved = mo.state(None)  # {'name': template, 'status': w1_app.start() status} after a save
     SCHMIDT_TABLE_PAGE = 2  # the page of the Schmidt paper with Table 1, as Docling numbers it
     return SCHMIDT_TABLE_PAGE, get_docs, get_saved, set_docs, set_saved
 
@@ -377,15 +377,15 @@ def _(mo, t, w1_app):
 @app.cell(hide_code=True)
 def _(editor, mo, set_saved, ui_save, w1_app):
     mo.stop(not ui_save.value)
-    set_saved({'name': '02_inspector.py', 'started': w1_app.save_app(editor.value)})
+    set_saved({'name': '02_inspector.py', 'status': w1_app.save_app(editor.value)})
     return
 
 
 @app.cell(hide_code=True)
 def _(get_saved, mo, t, w1_app):
-    _note = w1_app.saved_md(t, get_saved(), '02_inspector.py')
-    mo.md(_note + t(' Hängen Sie ein PDF an (Büroklammer-Symbol oder hineinziehen): eines aus `raw_data/papers/` oder ein eigenes.',
-                    ' Attach a PDF (paperclip icon, or drag it in): one from `raw_data/papers/`, or one of your own.') if _note else '')
+    mo.md(w1_app.saved_md(t, get_saved(), '02_inspector.py', then=(
+        t(' Hängen Sie ein PDF an (Büroklammer-Symbol oder hineinziehen): eines aus `raw_data/papers/` oder ein eigenes.',
+                    ' Attach a PDF (paperclip icon, or drag it in): one from `raw_data/papers/`, or one of your own.'))))
     return
 
 
