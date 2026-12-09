@@ -273,13 +273,13 @@ def build(lang):
 
     # ------------------------------------------------------------------------ 1 title
     s = prs.slides.add_slide(BLANK)
-    text(s, 1.67, 2.24, 15, 0.4, "Efficient Information Retrieval – Part I", size=19.5, bold=True, color="DC640D", spacing=1)
+    text(s, 1.67, 2.24, 15, 0.4, L("Frag deine Daten I", "Ask Your Data I"), size=19.5, bold=True, color="DC640D", spacing=1)
     text(s, 1.67, 2.82, 15, 1.1, "Hands-on RAG", size=66, bold=True, color=GREY)
     text(s, 1.67, 4.11, 15, 0.7, L("Ein eigenes Frage-Antwort-System für Dokumente bauen", "Build your own document Q&A system"),
          size=L(30, 32), color=RED)
     rect(s, 1.67, 5.2, 1.25, 0.08, RED)
     text(s, 1.67, 5.76, 14, 1.1, [[("Felix Boelter  |  Mario Tormo Romero", {"size": 22.5})],
-                                  [(L("KI-Servicezentrum Berlin-Brandenburg", "AI Service Centre Berlin-Brandenburg"),
+                                  [(L("KISENO.HPI – KI-Servicezentrum Nordostdeutschland", "KISENO.HPI – AI Service Center Northeast Germany"),
                                     {"size": 22.5, "color": GREY})]])
     image(s, "logo-kisz.png", 16.45, 0.74, w=2.8)
     image(s, "logo-bmftr.png", 16.41, 1.98, w=2.8)
@@ -288,7 +288,7 @@ def build(lang):
     notes(s, L("S0: 22 Minuten für das KI-Servicezentrum und die Installation, davon 5 Minuten Puffer für Probleme beim "
                "Setup. Insgesamt dauert der Workshop 1:45, die meiste Zeit in den Notebooks, mit 5 Minuten Pause nach "
                "Notebook 3 und 5 Minuten für Fragen am Ende. Die Teilnehmerliste geht herum.",
-               "S0: 22 minutes for the AI Service Centre and the install, 5 of them buffer for setup problems. The workshop "
+               "S0: 22 minutes for the AI Service Center and the install, 5 of them buffer for setup problems. The workshop "
                "takes 1:45 in total, mostly in the notebooks, with a 5-minute break after notebook 3 and 5 minutes for "
                "questions at the end. The participant list is going round."))
 
@@ -316,11 +316,11 @@ def build(lang):
                "hat mehrere GB über das Workshop-WLAN und läuft, während wir über das KI-Servicezentrum sprechen. Die "
                "Umgebung enthält schon alles für RAG II und III. Sammeln Sie die Liste am Ende ein.",
                "Pass the list round now, not at the end. Get everyone to start git clone and uv sync now: the download is "
-               "several GB on the workshop Wi-Fi, and it runs while we talk about the AI Service Centre. The environment "
+               "several GB on the workshop Wi-Fi, and it runs while we talk about the AI Service Center. The environment "
                "already holds what RAG II and III need. Collect the list at the end."))
 
-    # ------------------------------------------------------------------------ 3 to 7 the AI Service Centre, in full
-    s = divider("01", L("KI-Servicezentrum\nBerlin-Brandenburg", "AI Service Centre\nBerlin-Brandenburg"),
+    # ------------------------------------------------------------------------ 3 to 7 the AI Service Center, in full
+    s = divider("01", L("KI-Servicezentrum\nNordostdeutschland", "AI Service Center\nNortheast Germany"),
                 L("Wer wir sind und was Sie nutzen können.", "Who we are and what you can use."), RED)
     notes(s, L("S0. Etwa 6 Minuten für die Folien 3 bis 7, der Hauptgrund, warum wir hier sind. Die Installation von "
                "Folie 2 läuft währenddessen.",
