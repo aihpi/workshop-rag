@@ -273,14 +273,14 @@ def build(lang):
 
     # ------------------------------------------------------------------------ 1 title
     s = prs.slides.add_slide(BLANK)
-    text(s, 1.67, 2.24, 15, 0.4, "AI GRID SUMMIT", size=19.5, bold=True, color="DC640D", spacing=4)
+    text(s, 1.67, 2.24, 15, 0.4, "Efficient Information Retrieval – Part I", size=19.5, bold=True, color="DC640D", spacing=1)
     text(s, 1.67, 2.82, 15, 1.1, "Hands-on RAG", size=66, bold=True, color=GREY)
     text(s, 1.67, 4.11, 15, 0.7, L("Ein eigenes Frage-Antwort-System für Dokumente bauen", "Build your own document Q&A system"),
          size=L(30, 32), color=RED)
     rect(s, 1.67, 5.2, 1.25, 0.08, RED)
     text(s, 1.67, 5.76, 14, 1.1, [[("Felix Boelter  |  Mario Tormo Romero", {"size": 22.5})],
-                                  [(L("KI-Servicezentrum Berlin-Brandenburg  |  14. Oktober 2026",
-                                      "AI Service Centre Berlin-Brandenburg  |  October 14, 2026"), {"size": 22.5, "color": GREY})]])
+                                  [(L("KI-Servicezentrum Berlin-Brandenburg", "AI Service Centre Berlin-Brandenburg"),
+                                    {"size": 22.5, "color": GREY})]])
     image(s, "logo-kisz.png", 16.45, 0.74, w=2.8)
     image(s, "logo-bmftr.png", 16.41, 1.98, w=2.8)
     image(s, "hpi-tagline.png", 0.76, 10.23, w=2.92)
